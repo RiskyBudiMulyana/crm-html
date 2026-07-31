@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - BillFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style type="text/tailwindcss">
+  :root {
+    --primary: #165DFF;
+    --primary-hover: #0E4BD9;
+    --foreground: #080C1A;
+    --secondary: #6A7686;
+    --muted: #EFF2F7;
+    --border: #F3F4F3;
+    --success: #30B22D;
+    --success-light: #DCFCE7;
+    --error: #ED6B60;
+    --error-light: #FEE2E2;
+  }
+  @theme inline {
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-foreground: var(--foreground);
+    --color-secondary: var(--secondary);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-success: var(--success);
+    --color-success-light: var(--success-light);
+    --color-error: var(--error);
+    --color-error-light: var(--error-light);
+    --font-sans: 'Lexend Deca', sans-serif;
+  }
+</style>
+</head>
+<body class="font-sans bg-muted min-h-screen text-foreground">
+  <div class="min-h-screen flex items-center justify-center p-5">
+    <div class="w-full max-w-md bg-white rounded-3xl ring-1 ring-border p-6 md:p-8 shadow-sm">
+      <div class="flex items-center gap-2 mb-6">
+        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+          <i data-lucide="lock" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-foreground leading-tight">Sign in</h1>
+          <p class="text-secondary text-sm font-medium">Access your BillFlow dashboard</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-5" novalidate>
+        <div class="flex flex-col gap-2">
+          <label for="login-email" class="text-xs font-semibold text-secondary uppercase tracking-wider">Email</label>
+          <div class="relative h-11 rounded-xl ring-1 ring-border focus-within:ring-2 focus-within:ring-primary transition-all bg-white">
+            <i data-lucide="mail" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input id="login-email" type="email" placeholder="you@company.com" class="w-full h-full bg-transparent pl-10 pr-4 outline-none font-medium text-sm text-foreground" required>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="login-password" class="text-xs font-semibold text-secondary uppercase tracking-wider">Password</label>
+          <div class="relative h-11 rounded-xl ring-1 ring-border focus-within:ring-2 focus-within:ring-primary transition-all bg-white">
+            <i data-lucide="key-round" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input id="login-password" type="password" placeholder="••••••••" class="w-full h-full bg-transparent pl-10 pr-4 outline-none font-medium text-sm text-foreground" required>
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden text-error bg-error-light rounded-xl px-4 py-3 text-sm font-semibold"></div>
+
+        <button type="submit" class="w-full px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-hover transition-all cursor-pointer">Sign In</button>
+      </form>
+
+      <div class="mt-6 text-center">
+        <a href="index.html" data-allow-navigation="true" class="text-sm font-semibold text-secondary hover:text-foreground">Back to Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.lucide) window.lucide.createIcons();
+
+      var form = document.getElementById('login-form');
+      var emailInput = document.getElementById('login-email');
+      var passInput = document.getElementById('login-password');
+      var errorBox = document.getElementById('login-error');
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var email = String(emailInput.value || '').trim();
+        var pass = String(passInput.value || '').trim();
+
+        if (!email || !pass) {
+          errorBox.textContent = 'Please enter email and password.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        errorBox.classList.add('hidden');
+        window.location.href = 'index.html';
+      });
+    });
+  </script>
+</body>
+</html>
+

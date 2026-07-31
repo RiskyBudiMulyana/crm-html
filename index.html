@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BillFlow - CRM & Billing Dashboard</title>
+<meta name="description" content="SaaS dashboard for Mini CRM and Billing system">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js" onload="window.lucideLoaded=true; if(window.initLucide) window.initLucide();"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  window.initLucide = function() { if(window.lucide) lucide.createIcons(); };
+  document.addEventListener('DOMContentLoaded', function() { if(window.lucideLoaded) window.initLucide(); });
+</script>
+<style type="text/tailwindcss">
+  :root {
+    --primary: #165DFF;
+    --primary-hover: #0E4BD9;
+    --foreground: #080C1A;
+    --secondary: #6A7686;
+    --muted: #EFF2F7;
+    --border: #F3F4F3;
+    --card-grey: #F1F3F6;
+    --card-message: #C9E6FC;
+    --success: #30B22D;
+    --success-light: #DCFCE7;
+    --success-dark: #166534;
+    --error: #ED6B60;
+    --error-light: #FEE2E2;
+    --error-dark: #991B1B;
+    --warning: #FED71F;
+    --warning-light: #FEF9C3;
+    --warning-dark: #854D0E;
+    --info: #165DFF;
+    --info-light: #DBEAFE;
+    --info-dark: #1E40AF;
+  }
+  @theme inline {
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-foreground: var(--foreground);
+    --color-secondary: var(--secondary);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-card-grey: var(--card-grey);
+    --color-card-message: var(--card-message);
+    --color-success: var(--success);
+    --color-success-light: var(--success-light);
+    --color-success-dark: var(--success-dark);
+    --color-error: var(--error);
+    --color-error-light: var(--error-light);
+    --color-error-dark: var(--error-dark);
+    --color-warning: var(--warning);
+    --color-warning-light: var(--warning-light);
+    --color-warning-dark: var(--warning-dark);
+    --color-info: var(--info);
+    --color-info-light: var(--info-light);
+    --color-info-dark: var(--info-dark);
+    --font-sans: 'Lexend Deca', sans-serif;
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="font-sans bg-muted min-h-screen text-foreground overflow-hidden">
+
+<!-- ========================================== -->
+<!-- ADMIN DASHBOARD LAYOUT                     -->
+<!-- ========================================== -->
+<div id="admin-layout" class="flex h-screen w-full">
+  
+  <!-- Mobile Overlay -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/80 z-40 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="flex flex-col w-[280px] shrink-0 h-screen fixed inset-y-0 left-0 z-50 bg-white border-r border-border transform -translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-hidden">
+    <!-- Logo -->
+    <div class="flex items-center gap-3 border-b border-border h-[90px] px-6 shrink-0">
+      <div class="w-11 h-11 bg-primary rounded-xl flex items-center justify-center shrink-0">
+        <i data-lucide="layers" class="w-6 h-6 text-white"></i>
+      </div>
+      <h1 class="font-bold text-xl tracking-tight text-foreground">BillFlow</h1>
+      <button onclick="toggleSidebar()" aria-label="Close menu" class="lg:hidden ml-auto size-10 flex items-center justify-center rounded-xl bg-muted text-secondary">
+        <i data-lucide="x" class="size-5"></i>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <div class="flex flex-col p-5 gap-6 overflow-y-auto flex-1 scrollbar-hide">
+      <!-- Overview -->
+      <div class="flex flex-col gap-2">
+        <h3 class="font-medium text-xs text-secondary uppercase tracking-wider ml-4 mb-1">Overview</h3>
+        <a href="#" onclick="switchView('view-dashboard', this)" class="sidebar-link group active cursor-pointer" data-view="view-dashboard">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-white group-[.active]:bg-muted hover:bg-muted transition-all duration-300">
+            <i data-lucide="layout-dashboard" class="size-6 text-secondary group-[.active]:text-primary group-hover:text-primary transition-colors"></i>
+            <span class="font-medium text-secondary group-[.active]:font-semibold group-[.active]:text-foreground group-hover:text-foreground">Dashboard</span>
+          </div>
+        </a>
+          <a href="login.html" data-allow-navigation="true" class="sidebar-link group cursor-pointer" data-view="view-login">
+            <div class="flex items-center rounded-xl p-4 gap-3 bg-white group-[.active]:bg-muted hover:bg-muted transition-all duration-300">
+              <i data-lucide="log-in" class="size-6 text-secondary group-[.active]:text-primary group-hover:text-primary transition-colors"></i>
+              <span class="font-medium text-secondary group-[.active]:font-semibold group-[.active]:text-foreground group-hover:text-foreground">Login</span>
+            </div>
+          </a>
+      </div>
+
+      <!-- CRM -->
+      <div class="flex flex-col gap-2">
+        <h3 class="font-medium text-xs text-secondary uppercase tracking-wider ml-4 mb-1">CRM</h3>
+        <a href="#" onclick="switchView('view-crm', this)" class="sidebar-link group cursor-pointer" data-view="view-crm">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-white group-[.active]:bg-muted hover:bg-muted transition-all duration-300">
+            <i data-lucide="users" class="size-6 text-secondary group-[.active]:text-primary group-hover:text-primary transition-colors"></i>
+            <span class="font-medium text-secondary group-[.active]:font-semibold group-[.active]:text-foreground group-hover:text-foreground">Customers & Companies</span>
+          </div>
+        </a>
+        <a href="#" onclick="switchView('view-products', this)" class="sidebar-link group cursor-pointer" data-view="view-products">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-white group-[.active]:bg-muted hover:bg-muted transition-all duration-300">
+            <i data-lucide="package" class="size-6 text-secondary group-[.active]:text-primary group-hover:text-primary transition-colors"></i>
+            <span class="font-medium text-secondary group-[.active]:font-semibold group-[.active]:text-foreground group-hover:text-foreground">Products & Services</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Billing -->
+      <div class="flex flex-col gap-2">
+        <h3 class="font-medium text-xs text-secondary uppercase tracking-wider ml-4 mb-1">Billing</h3>
+        <a href="#" onclick="switchView('view-invoices', this)" class="sidebar-link group cursor-pointer" data-view="view-invoices">
+          <div class="flex items-center justify-between rounded-xl p-4 bg-white group-[.active]:bg-muted hover:bg-muted transition-all duration-300">
+            <div class="flex items-center gap-3">
+              <i data-lucide="file-text" class="size-6 text-secondary group-[.active]:text-primary group-hover:text-primary transition-colors"></i>
+              <span class="font-medium text-secondary group-[.active]:font-semibold group-[.active]:text-foreground group-hover:text-foreground">Invoices</span>
+            </div>
+            <span class="h-5 px-2 rounded-full bg-warning-light text-warning-dark text-xs font-bold flex items-center justify-center">12</span>
+          </div>
+        </a>
+        <a href="#" class="sidebar-link group cursor-pointer">
+          <div class="flex items-center rounded-xl p-4 gap-3 bg-white hover:bg-muted transition-all duration-300">
+            <i data-lucide="credit-card" class="size-6 text-secondary group-hover:text-primary transition-colors"></i>
+            <span class="font-medium text-secondary group-hover:text-foreground">Transactions</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- User -->
+    <div class="p-5 border-t border-border bg-white shrink-0">
+      <div class="flex items-center gap-3">
+        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" alt="Admin" class="size-11 rounded-full object-cover ring-2 ring-border">
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-sm text-foreground truncate">Alex Rivera</p>
+          <p class="text-xs text-secondary truncate">Finance Admin</p>
+        </div>
+        <button class="size-8 flex items-center justify-center rounded-lg hover:bg-muted text-secondary cursor-pointer transition-colors" aria-label="Settings">
+          <i data-lucide="settings" class="size-4"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="flex-1 lg:ml-[280px] flex flex-col h-screen overflow-hidden bg-muted">
+    
+    <!-- Topbar -->
+    <header class="h-[90px] bg-white border-b border-border flex items-center justify-between px-5 md:px-8 shrink-0">
+      <div class="flex items-center gap-4">
+        <button onclick="toggleSidebar()" aria-label="Open menu" class="lg:hidden size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary transition-all cursor-pointer bg-white">
+          <i data-lucide="menu" class="size-6 text-foreground"></i>
+        </button>
+        <!-- Search Input -->
+        <div class="hidden md:flex relative w-[320px]">
+          <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+          <input type="text" placeholder="Search customers, invoices..." class="w-full h-11 pl-11 pr-4 rounded-xl ring-1 ring-border bg-muted/50 focus:bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium transition-all" onclick="openSearchModal()">
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button class="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/10 text-primary font-semibold text-sm hover:bg-primary/20 transition-all cursor-pointer">
+          <i data-lucide="plus" class="size-4"></i>
+          <span>New Invoice</span>
+        </button>
+        <button class="size-11 flex items-center justify-center rounded-xl ring-1 ring-border hover:ring-primary transition-all cursor-pointer bg-white relative" aria-label="Notifications">
+          <i data-lucide="bell" class="size-6 text-secondary"></i>
+          <span class="absolute top-2 right-2.5 size-2 rounded-full bg-error ring-2 ring-white"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Views Container -->
+    <div class="flex-1 overflow-y-auto p-5 md:p-8 scrollbar-hide">
+      
+      <!-- ==================== VIEW: DASHBOARD ==================== -->
+      <section id="view-dashboard" class="content-section animate-fade-in">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 class="text-2xl font-bold text-foreground mb-1">Financial Overview</h2>
+            <p class="text-secondary text-sm font-medium">Here's what's happening with your business today.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-white rounded-xl ring-1 ring-border p-1 w-fit">
+            <button class="px-4 py-1.5 rounded-lg bg-muted text-foreground font-semibold text-sm">30 Days</button>
+            <button class="px-4 py-1.5 rounded-lg text-secondary hover:text-foreground font-medium text-sm transition-colors cursor-pointer">12 Months</button>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
+          <div class="flex flex-col rounded-2xl ring-1 ring-border bg-white p-6 gap-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="size-10 rounded-xl bg-success/10 flex items-center justify-center shrink-0">
+                  <i data-lucide="dollar-sign" class="size-5 text-success"></i>
+                </div>
+                <p class="font-medium text-secondary text-sm">Total MRR</p>
+              </div>
+              <span class="flex items-center gap-1 text-xs font-bold text-success bg-success-light px-2 py-1 rounded-full">
+                <i data-lucide="trending-up" class="size-3"></i> 8.2%
+              </span>
+            </div>
+            <p class="font-bold text-[28px] leading-tight text-foreground mt-1">$124.5K</p>
+          </div>
+
+          <div class="flex flex-col rounded-2xl ring-1 ring-border bg-white p-6 gap-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <i data-lucide="users" class="size-5 text-primary"></i>
+                </div>
+                <p class="font-medium text-secondary text-sm">Active Customers</p>
+              </div>
+            </div>
+            <p class="font-bold text-[28px] leading-tight text-foreground mt-1">1,248</p>
+          </div>
+
+          <div class="flex flex-col rounded-2xl ring-1 ring-border bg-white p-6 gap-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="size-10 rounded-xl bg-warning/10 flex items-center justify-center shrink-0">
+                  <i data-lucide="clock" class="size-5 text-warning-dark"></i>
+                </div>
+                <p class="font-medium text-secondary text-sm">Outstanding Invoices</p>
+              </div>
+            </div>
+            <p class="font-bold text-[28px] leading-tight text-foreground mt-1">$28.4K</p>
+          </div>
+
+          <div class="flex flex-col rounded-2xl ring-1 ring-border bg-white p-6 gap-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="size-10 rounded-xl bg-info/10 flex items-center justify-center shrink-0">
+                  <i data-lucide="credit-card" class="size-5 text-info"></i>
+                </div>
+                <p class="font-medium text-secondary text-sm">Net Volume (30d)</p>
+              </div>
+              <span class="flex items-center gap-1 text-xs font-bold text-success bg-success-light px-2 py-1 rounded-full">
+                <i data-lucide="trending-up" class="size-3"></i> 12%
+              </span>
+            </div>
+            <p class="font-bold text-[28px] leading-tight text-foreground mt-1">$45.2K</p>
+          </div>
+        </div>
+
+        <!-- Chart & Recent Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Chart -->
+          <div class="lg:col-span-2 flex flex-col rounded-3xl ring-1 ring-border bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="font-bold text-lg text-foreground">Revenue Trend</h3>
+              <button class="size-8 flex items-center justify-center rounded-lg hover:bg-muted text-secondary cursor-pointer transition-colors">
+                <i data-lucide="more-horizontal" class="size-5"></i>
+              </button>
+            </div>
+            <div class="w-full h-[300px]">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="flex flex-col rounded-3xl ring-1 ring-border bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="font-bold text-lg text-foreground">Recent Payments</h3>
+              <a href="#" class="text-primary text-sm font-semibold hover:underline">View All</a>
+            </div>
+            
+            <div class="flex flex-col gap-5">
+              <!-- Item -->
+              <div class="flex items-center gap-4">
+                <div class="size-12 rounded-full bg-muted flex items-center justify-center shrink-0">
+                  <span class="font-bold text-secondary text-sm">AC</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-foreground text-sm truncate">Acme Corp</p>
+                  <p class="text-xs text-secondary truncate">INV-2024-089</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-foreground text-sm">+$1,250</p>
+                  <p class="text-xs text-success font-medium">Paid</p>
+                </div>
+              </div>
+              <!-- Item -->
+              <div class="flex items-center gap-4">
+                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop" alt="Company" class="size-12 rounded-full object-cover shrink-0 ring-1 ring-border">
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-foreground text-sm truncate">TechSolutions Inc.</p>
+                  <p class="text-xs text-secondary truncate">INV-2024-088</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-foreground text-sm">+$4,500</p>
+                  <p class="text-xs text-success font-medium">Paid</p>
+                </div>
+              </div>
+              <!-- Item -->
+              <div class="flex items-center gap-4">
+                <div class="size-12 rounded-full bg-muted flex items-center justify-center shrink-0">
+                  <span class="font-bold text-secondary text-sm">GL</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-foreground text-sm truncate">Globex Logistics</p>
+                  <p class="text-xs text-secondary truncate">INV-2024-087</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-foreground text-sm">+$850</p>
+                  <p class="text-xs text-success font-medium">Paid</p>
+                </div>
+              </div>
+              <!-- Item -->
+              <div class="flex items-center gap-4">
+                <div class="size-12 rounded-full bg-muted flex items-center justify-center shrink-0">
+                  <span class="font-bold text-secondary text-sm">JD</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-foreground text-sm truncate">John Doe Consulting</p>
+                  <p class="text-xs text-secondary truncate">INV-2024-086</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-foreground text-sm">+$2,100</p>
+                  <p class="text-xs text-warning-dark font-medium">Pending</p>
+                </div>
+              </div>
+            </div>
+            
+            <button class="w-full mt-6 py-3 rounded-xl ring-1 ring-border text-foreground font-semibold text-sm hover:ring-primary hover:text-primary transition-all cursor-pointer">
+              Create New Invoice
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Login view moved to login.html -->
+      <!-- ==================== VIEW: CRM (CUSTOMERS) ==================== -->
+      <section id="view-crm" class="content-section hidden animate-fade-in">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-bold text-foreground mb-1">Customers & Companies</h2>
+            <p class="text-secondary text-sm font-medium">Manage your client relationships and contact details.</p>
+          </div>
+          <button onclick="openAddCustomer()" class="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-full font-bold hover:bg-primary-hover transition-all duration-300 cursor-pointer w-full md:w-auto">
+            <i data-lucide="plus" class="size-5"></i>
+            <span>Add Customer</span>
+          </button>
+        </div>
+
+        <div id="crm-feedback" class="hidden mb-6 rounded-2xl bg-success-light text-success-dark ring-1 ring-border px-5 py-4 font-semibold text-sm"></div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-3 mb-6">
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input type="text" placeholder="Search customers..." class="w-full h-11 pl-11 pr-4 rounded-xl ring-1 ring-border bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium">
+          </div>
+          <select class="h-11 px-4 rounded-xl ring-1 ring-border bg-white text-sm font-medium text-foreground outline-none cursor-pointer">
+            <option>All Statuses</option>
+            <option>Active</option>
+            <option>Inactive</option>
+          </select>
+          <select class="h-11 px-4 rounded-xl ring-1 ring-border bg-white text-sm font-medium text-foreground outline-none cursor-pointer">
+            <option>Sort by: Newest</option>
+            <option>Name (A-Z)</option>
+            <option>LTV (High to Low)</option>
+          </select>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-3xl ring-1 ring-border overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[800px] text-left border-collapse">
+              <thead>
+                <tr class="bg-muted/50 border-b border-border">
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[35%]">Company / Primary Contact</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[20%]">Status</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%]">Active Subs</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%]">Lifetime Value</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%] text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customers-tbody" class="divide-y divide-border">
+                <!-- Row 1 -->
+                <tr class="hover:bg-muted/30 transition-colors group">
+                  <td class="py-4 px-6">
+                    <div class="flex items-center gap-3">
+                      <div class="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-sm shrink-0">AC</div>
+                      <div class="min-w-0">
+                        <p class="font-bold text-foreground text-sm truncate">Acme Corp</p>
+                        <p class="text-xs text-secondary truncate">john@acmecorp.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-4 px-6">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-light text-success-dark text-xs font-bold">Active</span>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-medium text-foreground text-sm">2 Plans</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-bold text-foreground text-sm">$12.5K</p>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer" title="View Details">
+                        <i data-lucide="eye" class="size-4"></i>
+                      </button>
+                      <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer" title="Edit">
+                        <i data-lucide="edit-2" class="size-4"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Row 2 -->
+                <tr class="hover:bg-muted/30 transition-colors group">
+                  <td class="py-4 px-6">
+                    <div class="flex items-center gap-3">
+                      <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop" class="size-10 rounded-xl object-cover shrink-0 ring-1 ring-border" alt="logo">
+                      <div class="min-w-0">
+                        <p class="font-bold text-foreground text-sm truncate">TechSolutions Inc.</p>
+                        <p class="text-xs text-secondary truncate">billing@techsolutions.io</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-4 px-6">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-light text-success-dark text-xs font-bold">Active</span>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-medium text-foreground text-sm">1 Plan</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-bold text-foreground text-sm">$45K</p>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer">
+                        <i data-lucide="eye" class="size-4"></i>
+                      </button>
+                      <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer">
+                        <i data-lucide="edit-2" class="size-4"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Row 3 -->
+                <tr class="hover:bg-muted/30 transition-colors group">
+                  <td class="py-4 px-6">
+                    <div class="flex items-center gap-3">
+                      <div class="size-10 rounded-xl bg-warning/10 text-warning-dark flex items-center justify-center font-bold text-sm shrink-0">GL</div>
+                      <div class="min-w-0">
+                        <p class="font-bold text-foreground text-sm truncate">Globex Logistics</p>
+                        <p class="text-xs text-secondary truncate">accounts@globex.com</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-4 px-6">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-gray-100 text-secondary text-xs font-bold">Churned</span>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-medium text-secondary text-sm">0 Plans</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-bold text-foreground text-sm">$2.4K</p>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer">
+                        <i data-lucide="eye" class="size-4"></i>
+                      </button>
+                      <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer">
+                        <i data-lucide="edit-2" class="size-4"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div class="flex items-center justify-between px-6 py-4 border-t border-border bg-white">
+            <p class="text-sm text-secondary font-medium">Showing 1 to 3 of 45 entries</p>
+            <div class="flex items-center gap-2">
+              <button class="p-2 rounded-lg border border-border text-secondary hover:text-foreground disabled:opacity-50 cursor-pointer" disabled>
+                <i data-lucide="chevron-left" class="size-4"></i>
+              </button>
+              <button class="size-8 rounded-lg bg-primary/10 text-primary font-bold text-sm flex items-center justify-center">1</button>
+              <button class="size-8 rounded-lg hover:bg-muted text-secondary font-medium text-sm flex items-center justify-center cursor-pointer">2</button>
+              <button class="size-8 rounded-lg hover:bg-muted text-secondary font-medium text-sm flex items-center justify-center cursor-pointer">3</button>
+              <button class="p-2 rounded-lg border border-border text-secondary hover:text-foreground cursor-pointer">
+                <i data-lucide="chevron-right" class="size-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: ADD CUSTOMER ==================== -->
+      <section id="view-add-customer" class="content-section hidden animate-fade-in">
+        <div class="flex items-center gap-3 mb-6">
+          <button onclick="switchView('view-crm')" class="size-11 flex items-center justify-center rounded-xl ring-1 ring-border text-secondary hover:bg-white hover:ring-primary hover:text-primary transition-all cursor-pointer bg-white" aria-label="Back to customers">
+            <i data-lucide="arrow-left" class="size-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 class="text-2xl font-bold text-foreground mb-1">Add Customer</h2>
+            <p class="text-secondary text-sm font-medium">Create a new customer profile and company details.</p>
+          </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto bg-white rounded-3xl ring-1 ring-border shadow-sm p-6 md:p-8">
+          <form id="add-customer-form" class="flex flex-col gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="flex flex-col gap-2">
+                <label for="customer-company" class="text-xs font-semibold text-secondary uppercase tracking-wider">Company Name</label>
+                <input id="customer-company" name="company" type="text" required placeholder="e.g. Acme Corp" class="w-full h-11 px-4 rounded-xl ring-1 ring-border bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium">
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <label for="customer-status" class="text-xs font-semibold text-secondary uppercase tracking-wider">Status</label>
+                <select id="customer-status" name="status" required class="w-full h-11 px-4 rounded-xl ring-1 ring-border bg-white text-sm font-medium text-foreground outline-none cursor-pointer">
+                  <option value="" disabled selected>Select status</option>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                  <option value="Churned">Churned</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <label for="customer-contact" class="text-xs font-semibold text-secondary uppercase tracking-wider">Primary Contact</label>
+                <input id="customer-contact" name="contact" type="text" placeholder="e.g. John Doe" class="w-full h-11 px-4 rounded-xl ring-1 ring-border bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium">
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <label for="customer-email" class="text-xs font-semibold text-secondary uppercase tracking-wider">Email</label>
+                <input id="customer-email" name="email" type="email" required placeholder="e.g. billing@acme.com" class="w-full h-11 px-4 rounded-xl ring-1 ring-border bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium">
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <label for="customer-phone" class="text-xs font-semibold text-secondary uppercase tracking-wider">Phone</label>
+                <input id="customer-phone" name="phone" type="tel" placeholder="e.g. +1 (555) 123-4567" class="w-full h-11 px-4 rounded-xl ring-1 ring-border bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium">
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <label for="customer-active-subs" class="text-xs font-semibold text-secondary uppercase tracking-wider">Active Subs</label>
+                <input id="customer-active-subs" name="activeSubs" type="number" min="0" step="1" placeholder="0" class="w-full h-11 px-4 rounded-xl ring-1 ring-border bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium">
+              </div>
+
+              <div class="flex flex-col gap-2 md:col-span-2">
+                <label for="customer-address" class="text-xs font-semibold text-secondary uppercase tracking-wider">Address</label>
+                <input id="customer-address" name="address" type="text" placeholder="Street, City, State, ZIP" class="w-full h-11 px-4 rounded-xl ring-1 ring-border bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium">
+              </div>
+
+              <div class="flex flex-col gap-2 md:col-span-2">
+                <label for="customer-notes" class="text-xs font-semibold text-secondary uppercase tracking-wider">Notes</label>
+                <textarea id="customer-notes" name="notes" rows="4" placeholder="Add any extra details..." class="w-full px-4 py-3 rounded-2xl ring-1 ring-border bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium resize-none"></textarea>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 sm:justify-end">
+              <button type="button" onclick="switchView('view-crm')" class="w-full sm:w-auto px-6 py-3 rounded-xl ring-1 ring-border text-foreground font-semibold text-sm hover:ring-primary hover:text-primary transition-all cursor-pointer bg-white">Cancel</button>
+              <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-hover transition-all cursor-pointer">Save Customer</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: PRODUCTS ==================== -->
+      <section id="view-products" class="content-section hidden animate-fade-in">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-bold text-foreground mb-1">Products & Services</h2>
+            <p class="text-secondary text-sm font-medium">Manage your catalog, pricing, and billing intervals.</p>
+          </div>
+          <button class="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-full font-bold hover:bg-primary-hover transition-all duration-300 cursor-pointer w-full md:w-auto">
+            <i data-lucide="plus" class="size-5"></i>
+            <span>Add Product</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl ring-1 ring-border overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[700px] text-left border-collapse">
+              <thead>
+                <tr class="bg-muted/50 border-b border-border">
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[40%]">Product Name</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[20%]">Pricing</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%]">Type</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%]">Subscribers</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[10%] text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr class="hover:bg-muted/30 transition-colors">
+                  <td class="py-4 px-6">
+                    <div class="flex items-center gap-3">
+                      <div class="size-10 rounded-xl bg-info/10 flex items-center justify-center shrink-0">
+                        <i data-lucide="zap" class="size-5 text-info"></i>
+                      </div>
+                      <div>
+                        <p class="font-bold text-foreground text-sm">Pro Subscription</p>
+                        <p class="text-xs text-secondary">Full access to all features</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-bold text-foreground text-sm">$49.00 <span class="text-secondary font-medium text-xs">/mo</span></p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <span class="inline-flex items-center px-2 py-1 rounded bg-muted text-secondary text-xs font-bold border border-border">Recurring</span>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-medium text-foreground text-sm">845</p>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <button class="size-8 inline-flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer">
+                      <i data-lucide="edit-2" class="size-4"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="hover:bg-muted/30 transition-colors">
+                  <td class="py-4 px-6">
+                    <div class="flex items-center gap-3">
+                      <div class="size-10 rounded-xl bg-success/10 flex items-center justify-center shrink-0">
+                        <i data-lucide="briefcase" class="size-5 text-success"></i>
+                      </div>
+                      <div>
+                        <p class="font-bold text-foreground text-sm">Enterprise Setup</p>
+                        <p class="text-xs text-secondary">One-time onboarding fee</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-bold text-foreground text-sm">$1,500.00</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <span class="inline-flex items-center px-2 py-1 rounded bg-white text-secondary text-xs font-bold border border-border">One-time</span>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-medium text-secondary text-sm">-</p>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <button class="size-8 inline-flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer">
+                      <i data-lucide="edit-2" class="size-4"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: INVOICES (LIST) ==================== -->
+      <section id="view-invoices" class="content-section hidden animate-fade-in">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-bold text-foreground mb-1">Invoices</h2>
+            <p class="text-secondary text-sm font-medium">Create and track invoices and payments.</p>
+          </div>
+          <button class="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white rounded-full font-bold hover:bg-primary-hover transition-all duration-300 cursor-pointer w-full md:w-auto">
+            <i data-lucide="plus" class="size-5"></i>
+            <span>Create Invoice</span>
+          </button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="bg-white rounded-2xl ring-1 ring-border p-5 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-secondary mb-1">Total Outstanding</p>
+              <p class="text-2xl font-bold text-foreground">$28,450</p>
+            </div>
+            <div class="size-12 rounded-full bg-warning/10 flex items-center justify-center text-warning-dark"><i data-lucide="clock" class="size-6"></i></div>
+          </div>
+          <div class="bg-white rounded-2xl ring-1 ring-border p-5 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-secondary mb-1">Overdue</p>
+              <p class="text-2xl font-bold text-error">$4,200</p>
+            </div>
+            <div class="size-12 rounded-full bg-error/10 flex items-center justify-center text-error"><i data-lucide="alert-circle" class="size-6"></i></div>
+          </div>
+          <div class="bg-white rounded-2xl ring-1 ring-border p-5 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-secondary mb-1">Paid (Last 30d)</p>
+              <p class="text-2xl font-bold text-success">$45,200</p>
+            </div>
+            <div class="size-12 rounded-full bg-success/10 flex items-center justify-center text-success"><i data-lucide="check-circle-2" class="size-6"></i></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl ring-1 ring-border overflow-hidden">
+          <!-- Filters -->
+          <div class="p-4 border-b border-border flex flex-wrap items-center justify-between gap-4">
+            <div class="flex gap-2">
+              <button class="px-4 py-1.5 rounded-full bg-primary/10 text-primary font-bold text-sm">All</button>
+              <button class="px-4 py-1.5 rounded-full text-secondary hover:bg-muted font-semibold text-sm transition-colors cursor-pointer">Pending</button>
+              <button class="px-4 py-1.5 rounded-full text-secondary hover:bg-muted font-semibold text-sm transition-colors cursor-pointer">Paid</button>
+              <button class="px-4 py-1.5 rounded-full text-secondary hover:bg-muted font-semibold text-sm transition-colors cursor-pointer">Overdue</button>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-secondary"></i>
+              <input type="text" placeholder="Search invoice #" class="w-full h-9 pl-9 pr-3 rounded-lg ring-1 ring-border bg-white focus:ring-2 focus:ring-primary outline-none text-sm font-medium">
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[900px] text-left border-collapse">
+              <thead>
+                <tr class="bg-muted/30 border-b border-border">
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%]">Invoice #</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[25%]">Client</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%]">Amount</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%]">Due Date</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%]">Status</th>
+                  <th class="py-4 px-6 text-xs font-semibold text-secondary uppercase tracking-wider w-[15%] text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr class="hover:bg-muted/30 transition-colors">
+                  <td class="py-4 px-6">
+                    <a href="#" onclick="goToInvoiceDetail('INV-2024-001')" class="font-bold text-primary hover:underline cursor-pointer">INV-2024-001</a>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-semibold text-foreground text-sm">Acme Corp</p>
+                    <p class="text-xs text-secondary">john@acmecorp.com</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-bold text-foreground text-sm">$1,250.00</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-medium text-foreground text-sm">Oct 24, 2024</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-warning-light text-warning-dark text-xs font-bold">Pending</span>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button onclick="goToInvoiceDetail('INV-2024-001')" class="px-3 py-1.5 rounded-lg bg-primary/10 text-primary font-semibold text-xs hover:bg-primary/20 transition-all cursor-pointer">View</button>
+                      <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer" title="More">
+                        <i data-lucide="more-horizontal" class="size-4"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-muted/30 transition-colors">
+                  <td class="py-4 px-6">
+                    <a href="#" class="font-bold text-primary hover:underline cursor-pointer">INV-2024-002</a>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-semibold text-foreground text-sm">TechSolutions Inc.</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-bold text-foreground text-sm">$4,500.00</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-medium text-foreground text-sm">Oct 20, 2024</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-light text-success-dark text-xs font-bold">Paid</span>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button class="px-3 py-1.5 rounded-lg ring-1 ring-border text-secondary font-semibold text-xs hover:bg-muted transition-all cursor-pointer">View</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-muted/30 transition-colors">
+                  <td class="py-4 px-6">
+                    <a href="#" class="font-bold text-primary hover:underline cursor-pointer">INV-2024-003</a>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-semibold text-foreground text-sm">Globex Logistics</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-bold text-foreground text-sm">$850.00</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <p class="font-medium text-error text-sm">Oct 15, 2024</p>
+                  </td>
+                  <td class="py-4 px-6">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-error-light text-error-dark text-xs font-bold">Overdue</span>
+                  </td>
+                  <td class="py-4 px-6 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                      <button class="px-3 py-1.5 rounded-lg bg-primary/10 text-primary font-semibold text-xs hover:bg-primary/20 transition-all cursor-pointer">View</button>
+                      <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer" title="Send Reminder">
+                        <i data-lucide="bell-ring" class="size-4"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: INVOICE DETAIL ==================== -->
+      <section id="view-invoice-detail" class="content-section hidden animate-fade-in">
+        <!-- Breadcrumbs & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-2">
+            <button onclick="switchView('view-invoices')" class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:bg-muted cursor-pointer transition-colors" title="Back">
+              <i data-lucide="arrow-left" class="size-4"></i>
+            </button>
+            <div class="flex items-center gap-2 text-sm">
+              <a href="#" onclick="switchView('view-invoices')" class="text-secondary font-medium hover:text-foreground cursor-pointer">Invoices</a>
+              <i data-lucide="chevron-right" class="size-4 text-secondary"></i>
+              <span class="font-bold text-foreground">INV-2024-001</span>
+            </div>
+            <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-light text-warning-dark text-xs font-bold">Pending</span>
+          </div>
+          
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="showPublicCheckout('INV-2024-001')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl ring-1 ring-border text-foreground font-semibold text-sm hover:ring-primary hover:text-primary transition-all cursor-pointer bg-white">
+              <i data-lucide="external-link" class="size-4"></i>
+              <span>Preview Public Page</span>
+            </button>
+            <button class="flex items-center gap-2 px-4 py-2.5 rounded-xl ring-1 ring-border text-foreground font-semibold text-sm hover:ring-primary hover:text-primary transition-all cursor-pointer bg-white">
+              <i data-lucide="download" class="size-4"></i>
+              <span>PDF</span>
+            </button>
+            <button class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-hover transition-all cursor-pointer">
+              <i data-lucide="send" class="size-4"></i>
+              <span>Send Invoice</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Invoice Paper -->
+        <div class="max-w-4xl mx-auto bg-white rounded-3xl ring-1 ring-border shadow-sm p-6 md:p-10">
+          <!-- Header info -->
+          <div class="flex flex-col md:flex-row justify-between gap-8 mb-10 border-b border-border pb-10">
+            <div>
+              <div class="flex items-center gap-2 mb-6">
+                <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                  <i data-lucide="layers" class="w-4 h-4 text-white"></i>
+                </div>
+                <span class="font-bold text-lg text-foreground">BillFlow LLC</span>
+              </div>
+              <p class="text-secondary text-sm font-medium">123 Business Avenue</p>
+              <p class="text-secondary text-sm font-medium">San Francisco, CA 94107</p>
+              <p class="text-secondary text-sm font-medium mt-1">contact@billflow.io</p>
+            </div>
+            <div class="md:text-right">
+              <h2 class="text-3xl font-bold text-foreground mb-4">INVOICE</h2>
+              <div class="grid grid-cols-2 gap-x-8 gap-y-2 text-sm text-left md:text-right">
+                <p class="text-secondary font-medium">Invoice Number:</p>
+                <p class="font-bold text-foreground">INV-2024-001</p>
+                <p class="text-secondary font-medium">Date Issued:</p>
+                <p class="font-bold text-foreground">Oct 10, 2024</p>
+                <p class="text-secondary font-medium">Due Date:</p>
+                <p class="font-bold text-foreground">Oct 24, 2024</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Billed To -->
+          <div class="mb-10">
+            <p class="text-xs font-semibold text-secondary uppercase tracking-wider mb-2">Billed To</p>
+            <h3 class="font-bold text-foreground text-lg mb-1">Acme Corp</h3>
+            <p class="text-secondary text-sm font-medium">Attn: John Doe</p>
+            <p class="text-secondary text-sm font-medium">456 Corporate Blvd, Suite 200</p>
+            <p class="text-secondary text-sm font-medium">New York, NY 10001</p>
+            <p class="text-secondary text-sm font-medium mt-1">john@acmecorp.com</p>
+          </div>
+
+          <!-- Line Items -->
+          <div class="overflow-x-auto mb-8">
+            <table class="w-full text-left border-collapse min-w-[500px]">
+              <thead>
+                <tr class="border-b-2 border-border">
+                  <th class="py-3 text-xs font-semibold text-secondary uppercase tracking-wider w-[50%]">Description</th>
+                  <th class="py-3 text-xs font-semibold text-secondary uppercase tracking-wider text-center w-[15%]">Qty</th>
+                  <th class="py-3 text-xs font-semibold text-secondary uppercase tracking-wider text-right w-[15%]">Price</th>
+                  <th class="py-3 text-xs font-semibold text-secondary uppercase tracking-wider text-right w-[20%]">Amount</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr>
+                  <td class="py-4">
+                    <p class="font-bold text-foreground text-sm">Pro Subscription (Annual)</p>
+                    <p class="text-xs text-secondary mt-1">Billing period: Oct 2024 - Oct 2025</p>
+                  </td>
+                  <td class="py-4 text-center font-medium text-foreground text-sm">1</td>
+                  <td class="py-4 text-right font-medium text-foreground text-sm">$1,000.00</td>
+                  <td class="py-4 text-right font-bold text-foreground text-sm">$1,000.00</td>
+                </tr>
+                <tr>
+                  <td class="py-4">
+                    <p class="font-bold text-foreground text-sm">Custom Onboarding Setup</p>
+                    <p class="text-xs text-secondary mt-1">One-time fee</p>
+                  </td>
+                  <td class="py-4 text-center font-medium text-foreground text-sm">1</td>
+                  <td class="py-4 text-right font-medium text-foreground text-sm">$250.00</td>
+                  <td class="py-4 text-right font-bold text-foreground text-sm">$250.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Totals -->
+          <div class="flex flex-col md:flex-row justify-between items-start gap-8">
+            <div class="w-full md:w-1/2">
+              <p class="text-xs font-semibold text-secondary uppercase tracking-wider mb-2">Payment Notes</p>
+              <div class="bg-muted/50 p-4 rounded-xl text-sm text-secondary font-medium">
+                Please make payment by the due date. A late fee of 1.5% per month will be applied to past due balances.
+              </div>
+            </div>
+            
+            <div class="w-full md:w-[300px]">
+              <div class="flex justify-between py-2 text-sm">
+                <span class="font-medium text-secondary">Subtotal</span>
+                <span class="font-bold text-foreground">$1,250.00</span>
+              </div>
+              <div class="flex justify-between py-2 text-sm border-b border-border">
+                <span class="font-medium text-secondary">Tax (0%)</span>
+                <span class="font-bold text-foreground">$0.00</span>
+              </div>
+              <div class="flex justify-between py-4 text-lg">
+                <span class="font-bold text-foreground">Total Due</span>
+                <span class="font-bold text-primary">$1,250.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ========================================== -->
+<!-- PUBLIC CHECKOUT PAGE LAYOUT                -->
+<!-- ========================================== -->
+<div id="public-layout" class="hidden min-h-screen bg-[#F8FAFC] flex flex-col items-center py-10 px-4 sm:px-6">
+  
+  <!-- Floating Back Button (for demo purposes) -->
+  <button onclick="backToAdmin()" class="fixed top-4 left-4 flex items-center gap-2 px-4 py-2 rounded-xl bg-white ring-1 ring-border text-secondary hover:text-primary font-semibold text-sm shadow-sm cursor-pointer z-50">
+    <i data-lucide="arrow-left" class="size-4"></i>
+    <span>Back to Admin</span>
+  </button>
+
+  <div class="w-full max-w-3xl flex flex-col md:flex-row gap-6 lg:gap-10 mt-10">
+    
+    <!-- Left Column: Summary -->
+    <div class="w-full md:w-5/12 flex flex-col gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+        </div>
+        <span class="font-bold text-xl text-foreground">BillFlow LLC</span>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <p class="text-secondary font-medium">Payment for Invoice</p>
+        <h2 class="text-3xl font-bold text-foreground">INV-2024-001</h2>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 ring-1 ring-border shadow-sm flex flex-col gap-4">
+        <div class="flex items-start justify-between border-b border-border pb-4">
+          <div>
+            <p class="font-bold text-foreground text-sm">Pro Subscription (Annual)</p>
+            <p class="text-xs text-secondary mt-0.5">Qty: 1</p>
+          </div>
+          <p class="font-bold text-foreground text-sm">$1,000.00</p>
+        </div>
+        <div class="flex items-start justify-between border-b border-border pb-4">
+          <div>
+            <p class="font-bold text-foreground text-sm">Custom Onboarding Setup</p>
+            <p class="text-xs text-secondary mt-0.5">Qty: 1</p>
+          </div>
+          <p class="font-bold text-foreground text-sm">$250.00</p>
+        </div>
+        
+        <div class="pt-2 flex items-center justify-between text-lg">
+          <span class="font-medium text-secondary">Total Due</span>
+          <span class="font-bold text-foreground">$1,250.00</span>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-2 justify-center text-xs font-medium text-secondary mt-auto">
+        <i data-lucide="lock" class="size-3 text-success"></i>
+        <span>Secure encrypted payment</span>
+      </div>
+    </div>
+
+    <!-- Right Column: Payment Form -->
+    <div class="w-full md:w-7/12">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 ring-1 ring-border shadow-md">
+        <h3 class="text-xl font-bold text-foreground mb-6">Payment Details</h3>
+        
+        <form onsubmit="event.preventDefault(); alert('Demo: Payment submitted');" class="flex flex-col gap-5">
+          <!-- Contact -->
+          <div class="flex flex-col gap-2">
+            <label class="text-sm font-semibold text-foreground">Contact Email</label>
+            <div class="relative h-12 rounded-xl ring-1 ring-border focus-within:ring-2 focus-within:ring-primary transition-all">
+              <input type="email" value="john@acmecorp.com" class="w-full h-full bg-transparent px-4 outline-none font-medium text-sm text-foreground" readonly>
+            </div>
+            <p class="text-xs text-secondary">Receipt will be sent to this email.</p>
+          </div>
+
+          <!-- Card Details -->
+          <div class="flex flex-col gap-2 mt-2">
+            <label class="text-sm font-semibold text-foreground">Card Information</label>
+            
+            <div class="flex flex-col rounded-xl ring-1 ring-border focus-within:ring-2 focus-within:ring-primary overflow-hidden transition-all bg-white">
+              <div class="relative h-12 border-b border-border">
+                <i data-lucide="credit-card" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+                <input type="text" placeholder="Card number" class="w-full h-full bg-transparent pl-10 pr-4 outline-none font-medium text-sm placeholder:text-secondary">
+              </div>
+              <div class="flex">
+                <div class="relative h-12 w-1/2 border-r border-border">
+                  <input type="text" placeholder="MM / YY" class="w-full h-full bg-transparent px-4 outline-none font-medium text-sm placeholder:text-secondary">
+                </div>
+                <div class="relative h-12 w-1/2">
+                  <input type="text" placeholder="CVC" class="w-full h-full bg-transparent px-4 outline-none font-medium text-sm placeholder:text-secondary">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Name -->
+          <div class="flex flex-col gap-2 mt-2">
+            <label class="text-sm font-semibold text-foreground">Name on Card</label>
+            <div class="relative h-12 rounded-xl ring-1 ring-border focus-within:ring-2 focus-within:ring-primary transition-all bg-white">
+              <input type="text" placeholder="John Doe" class="w-full h-full bg-transparent px-4 outline-none font-medium text-sm placeholder:text-secondary">
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="w-full mt-4 py-4 rounded-full bg-primary text-white font-bold text-base hover:bg-primary-hover transition-all cursor-pointer shadow-sm flex items-center justify-center gap-2">
+            <span>Pay $1,250.00</span>
+            <i data-lucide="arrow-right" class="size-5"></i>
+          </button>
+        </form>
+      </div>
+      
+      <p class="text-center text-xs font-medium text-secondary mt-6">Powered by <span class="font-bold text-foreground">BillFlow</span></p>
+    </div>
+
+  </div>
+</div>
+
+<!-- Scripts -->
+<script>
+  let revenueChartInstance = null;
+
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.lucide) window.lucide.createIcons();
+    initChart();
+  });
+
+  // Simple SPA view routing
+  function switchView(viewId, element = null) {
+    // Hide all sections
+    document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+    
+    // Show target section
+    const target = document.getElementById(viewId);
+    if(target) target.classList.remove('hidden');
+
+    // Update active sidebar link
+    if (element) {
+      document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active', 'font-semibold', 'text-foreground'));
+      element.classList.add('active');
+    }
+
+    // Ensure we are in admin layout
+    document.getElementById('public-layout').classList.add('hidden');
+    document.getElementById('admin-layout').classList.remove('hidden');
+    document.getElementById('admin-layout').classList.add('flex');
+    
+    // Close sidebar on mobile after clicking
+    if(window.innerWidth < 1024) {
+       document.getElementById('sidebar').classList.add('-translate-x-full');
+       document.getElementById('sidebar-overlay').classList.add('hidden');
+    }
+  }
+
+  function goToInvoiceDetail(id) {
+    // Remove active state from current menu
+    document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
+    // Select Invoice menu specifically
+    const invoiceMenu = document.querySelector('[data-view="view-invoices"]');
+    if(invoiceMenu) invoiceMenu.classList.add('active');
+    
+    switchView('view-invoice-detail');
+  }
+
+  function showPublicCheckout(id) {
+    document.getElementById('admin-layout').classList.add('hidden');
+    document.getElementById('admin-layout').classList.remove('flex');
+    document.getElementById('public-layout').classList.remove('hidden');
+    document.getElementById('public-layout').classList.add('flex');
+  }
+
+  function backToAdmin() {
+    document.getElementById('public-layout').classList.add('hidden');
+    document.getElementById('public-layout').classList.remove('flex');
+    document.getElementById('admin-layout').classList.remove('hidden');
+    document.getElementById('admin-layout').classList.add('flex');
+  }
+
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    sidebar.classList.toggle('-translate-x-full');
+    overlay.classList.toggle('hidden');
+  }
+
+  function initChart() {
+    const ctx = document.getElementById('revenueChart');
+    if(!ctx) return;
+    
+    const primaryColor = '#165DFF';
+    const primaryLight = 'rgba(22, 93, 255, 0.1)';
+    const mutedColor = '#EFF2F7';
+
+    revenueChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+        datasets: [{
+          label: 'Revenue',
+          data: [25000, 32000, 28000, 38000, 41000, 45200],
+          borderColor: primaryColor,
+          backgroundColor: primaryLight,
+          borderWidth: 3,
+          tension: 0.4,
+          fill: true,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: primaryColor,
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#080C1A',
+            titleFont: { family: "'Lexend Deca', sans-serif", size: 13 },
+            bodyFont: { family: "'Lexend Deca', sans-serif", size: 14, weight: 'bold' },
+            padding: 12,
+            cornerRadius: 8,
+            displayColors: false,
+            callbacks: {
+              label: function(context) { return '$' + context.parsed.y.toLocaleString(); }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false, drawBorder: false },
+            ticks: { font: { family: "'Lexend Deca', sans-serif", size: 12 }, color: '#6A7686' }
+          },
+          y: {
+            grid: { color: mutedColor, drawBorder: false, borderDash: [5, 5] },
+            ticks: { 
+              font: { family: "'Lexend Deca', sans-serif", size: 12 }, 
+              color: '#6A7686',
+              callback: function(value) { return '$' + (value/1000) + 'K'; }
+            },
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+  
+  // Dummy functions to prevent JS errors based on standard links
+  function openSearchModal() {
+      // In a real app this opens a modal, for demo we just focus
+      console.log('Search opened');
+  }
+
+  const customers = [
+    { company: 'Acme Corp', email: 'john@acmecorp.com', status: 'Active', activeSubs: 2, lifetimeValue: 12500, accent: 'primary' },
+    { company: 'TechSolutions Inc.', email: 'billing@techsolutions.io', status: 'Active', activeSubs: 1, lifetimeValue: 45000, accent: 'info' },
+    { company: 'Globex Logistics', email: 'accounts@globex.com', status: 'Churned', activeSubs: 0, lifetimeValue: 2400, accent: 'warning' }
+  ];
+
+  function openAddCustomer() {
+    const form = document.getElementById('add-customer-form');
+    if (form) form.reset();
+    switchView('view-add-customer');
+  }
+
+  function showCrmFeedback(message) {
+    const el = document.getElementById('crm-feedback');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.remove('hidden');
+    window.clearTimeout(el._hideTimer);
+    el._hideTimer = window.setTimeout(() => el.classList.add('hidden'), 2500);
+  }
+
+  function formatCurrency(amount) {
+    const safe = Number.isFinite(amount) ? amount : 0;
+    return '$' + Math.round(safe).toLocaleString();
+  }
+
+  function formatActiveSubs(activeSubs) {
+    const n = Number.isFinite(activeSubs) ? activeSubs : 0;
+    if (n === 1) return '1 Plan';
+    return n + ' Plans';
+  }
+
+  function getInitials(name) {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'NA';
+    const first = parts[0][0] || '';
+    const second = (parts[1] && parts[1][0]) ? parts[1][0] : (parts[0][1] || '');
+    return (first + second).toUpperCase();
+  }
+
+  function getStatusBadge(status) {
+    if (status === 'Active') return 'bg-success-light text-success-dark';
+    if (status === 'Inactive') return 'bg-gray-100 text-secondary';
+    if (status === 'Churned') return 'bg-gray-100 text-secondary';
+    return 'bg-gray-100 text-secondary';
+  }
+
+  function getAccentClasses(accent) {
+    if (accent === 'info') return { bg: 'bg-info/10', text: 'text-info' };
+    if (accent === 'warning') return { bg: 'bg-warning/10', text: 'text-warning-dark' };
+    return { bg: 'bg-primary/10', text: 'text-primary' };
+  }
+
+  function renderCustomers() {
+    const tbody = document.getElementById('customers-tbody');
+    if (!tbody) return;
+
+    tbody.innerHTML = customers.map((c) => {
+      const accent = getAccentClasses(c.accent);
+      const initials = getInitials(c.company);
+      const statusBadge = getStatusBadge(c.status);
+      const email = c.email ? String(c.email) : '';
+      const company = c.company ? String(c.company) : '';
+
+      return `
+        <tr class="hover:bg-muted/30 transition-colors group">
+          <td class="py-4 px-6">
+            <div class="flex items-center gap-3">
+              <div class="size-10 rounded-xl ${accent.bg} ${accent.text} flex items-center justify-center font-bold text-sm shrink-0">${initials}</div>
+              <div class="min-w-0">
+                <p class="font-bold text-foreground text-sm truncate">${company}</p>
+                <p class="text-xs text-secondary truncate">${email}</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-4 px-6">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full ${statusBadge} text-xs font-bold">${c.status || 'Inactive'}</span>
+          </td>
+          <td class="py-4 px-6">
+            <p class="font-medium ${c.activeSubs > 0 ? 'text-foreground' : 'text-secondary'} text-sm">${formatActiveSubs(c.activeSubs)}</p>
+          </td>
+          <td class="py-4 px-6">
+            <p class="font-bold text-foreground text-sm">${formatCurrency(c.lifetimeValue)}</p>
+          </td>
+          <td class="py-4 px-6 text-right">
+            <div class="flex items-center justify-end gap-2">
+              <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer" title="View Details">
+                <i data-lucide="eye" class="size-4"></i>
+              </button>
+              <button class="size-8 flex items-center justify-center rounded-lg ring-1 ring-border text-secondary hover:ring-primary hover:text-primary transition-all cursor-pointer" title="Edit">
+                <i data-lucide="edit-2" class="size-4"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('add-customer-form');
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const company = String(document.getElementById('customer-company')?.value || '').trim();
+        const email = String(document.getElementById('customer-email')?.value || '').trim();
+        const status = String(document.getElementById('customer-status')?.value || '').trim();
+        const activeSubsRaw = String(document.getElementById('customer-active-subs')?.value || '').trim();
+        const activeSubs = activeSubsRaw === '' ? 0 : Math.max(0, parseInt(activeSubsRaw, 10));
+
+        const accent = status === 'Churned' ? 'warning' : (status === 'Inactive' ? 'info' : 'primary');
+
+        customers.unshift({
+          company,
+          email,
+          status: status || 'Active',
+          activeSubs: Number.isFinite(activeSubs) ? activeSubs : 0,
+          lifetimeValue: 0,
+          accent
+        });
+
+        renderCustomers();
+        switchView('view-crm');
+        showCrmFeedback('Customer added successfully.');
+      });
+    }
+
+    renderCustomers();
+  });
+</script>
+
+<script>
+// Fallback link handler (injected by ShaynaBuilder)
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      if (this.hasAttribute('data-allow-navigation')) {
+        return;
+      }
+      e.preventDefault();
+      var modal = document.getElementById('page-not-found-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+      } else {
+        console.log('Navigation prevented: ' + this.href);
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
